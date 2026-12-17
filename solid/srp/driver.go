@@ -16,7 +16,7 @@ type LicenseClass string
 
 const (
 	LicenseLight LicenseClass = "LIGHT"
-	LicenseHeavy LicenseClass = "Heavy"
+	LicenseHeavy LicenseClass = "HEAVY"
 )
 
 // DriverRepository defines persistence operations for drivers.
