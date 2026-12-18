@@ -25,9 +25,9 @@ func runFleetLifecycleDemo() error {
 		ID:                    "VEH-001",
 		LicensePlate:          "KR-9482X",
 		Model:                 "Volvo FH16",
-		PurchasePrice:         120_000,
-		OdometerKm:            49_500,
-		LastServiceOdometerKm: 40_000,
+		PurchasePrice:         120000,
+		OdometerKm:            49500,
+		LastServiceOdometerKm: 40000,
 		Status:                srp.StatusAvailable,
 	})
 	if err != nil {
@@ -103,7 +103,7 @@ func runFleetLifecycleDemo() error {
 	// ==========================================================================
 	financeService := srp.NewFleetFinanceService()
 
-	currentAssetValue := financeService.CalculateDepreciatedValue(
+	currentAssetValue, _ := financeService.CalculateDepreciatedValue(
 		truck,
 		2,
 		srp.DefaultUsefulLifeYears,

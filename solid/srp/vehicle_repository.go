@@ -7,6 +7,11 @@ import "sync"
 // Changes ONLY when vehicle database management is needed.
 // ============================================================================
 
+func cloneVehicle(v *Vehicle) *Vehicle {
+	clone := v
+	return clone
+}
+
 // InMemoryVehicleRepository is a thread-safe in-memory implementation of VehicleRepository.
 type InMemoryVehicleRepository struct {
 	mu    sync.RWMutex
@@ -33,17 +38,24 @@ func (r *InMemoryVehicleRepository) FindByID(id string) (*Vehicle, error) {
 	if !exists {
 		return nil, ErrVehicleNotFound
 	}
-	return vehicle, nil
+
+	return cloneVehicle(vehicle), nil
 }
 
 // Save inserts or updates a Vehicle in the in memory store.
 func (r *InMemoryVehicleRepository) Save(vehicle *Vehicle) error {
 	if vehicle == nil {
+		return ErrNilVehicle
+	}
+
+	if vehicle.ID == "" {
 		return ErrEmptyVehicleID
 	}
+
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
-	r.store[vehicle.ID] = vehicle
+	r.store[vehicle.ID] = cloneVehicle(vehicle)
+
 	return nil
 }

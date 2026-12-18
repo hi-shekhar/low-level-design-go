@@ -104,7 +104,7 @@ func TestFleetLifecycle_EndToEnd(t *testing.T) {
 	// 4. ACTOR: ACCOUNTING / FINANCE TEAM
 	financeService := srp.NewFleetFinanceService()
 
-	gotValue := financeService.CalculateDepreciatedValue(
+	gotValue, _ := financeService.CalculateDepreciatedValue(
 		truck,
 		2,
 		srp.DefaultUsefulLifeYears,
@@ -112,7 +112,7 @@ func TestFleetLifecycle_EndToEnd(t *testing.T) {
 	)
 	// $120,000 purchase, 10% salvage ($12,000), 5 yrs -> $21,600/yr -> after 2 yrs = $76,800
 	if gotValue != 76_800 {
-		t.Errorf("expected depreciated value 76800, got %.2f", gotValue)
+		t.Errorf("expected depreciated value 76800, got %.2d", gotValue)
 	}
 
 	gotFuelCost, err := financeService.CalculateFuelCostPerKm(420, 800)
