@@ -15,6 +15,11 @@ type InMemoryDriverRepository struct {
 	store map[string]*Driver
 }
 
+func cloneDriver(d *Driver) *Driver {
+	clone := *d
+	return &clone
+}
+
 // Compile-time check ensuring *InMemoryDriverRepository implements DriverRepository.
 var _ DriverRepository = (*InMemoryDriverRepository)(nil)
 
@@ -35,7 +40,7 @@ func (r *InMemoryDriverRepository) FindByID(id string) (*Driver, error) {
 	if !exists {
 		return nil, ErrDriverNotFound
 	}
-	return driver, nil
+	return cloneDriver(driver), nil
 }
 
 // Save inserts or updates a Driver in the in memory store.
@@ -46,6 +51,6 @@ func (r *InMemoryDriverRepository) Save(driver *Driver) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
-	r.store[driver.ID] = driver
+	r.store[driver.ID] = cloneDriver(driver)
 	return nil
 }

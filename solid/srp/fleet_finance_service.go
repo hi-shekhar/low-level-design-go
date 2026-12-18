@@ -11,9 +11,10 @@ const (
 )
 
 var (
-	ErrInvalidDistance  = errors.New("distance must be greater than zero")
-	ErrNegativeFuelCost = errors.New("total fuel cost cannot be negative")
-	ErrNilVehicle       = errors.New("vehicle is required")
+	ErrInvalidDistance         = errors.New("distance must be greater than zero")
+	ErrNegativeFuelCost        = errors.New("total fuel cost cannot be negative")
+	ErrNilVehicle              = errors.New("vehicle is required")
+	ErrInvalidFinanceParameter = errors.New("invalid depreciation parameters")
 )
 
 // ============================================================================
@@ -36,38 +37,39 @@ func (s *FleetFinanceService) CalculateDepreciatedValue(
 	yearsInService float64,
 	usefulLifeYears float64,
 	salvageRate float64,
-) float64 {
-	if vehicle == nil || usefulLifeYears <= 0 || salvageRate < 0 || salvageRate >= 1 {
-		return 0
+) (int64, error) {
+	if vehicle == nil {
+		return 0, ErrNilVehicle
 	}
 
-	if yearsInService <= 0 {
-		return roundToTwoDecimals(vehicle.PurchasePrice)
+	if !finite(yearsInService) || yearsInService < 0 || !finite(usefulLifeYears) || !finite(salvageRate) || usefulLifeYears <= 0 || salvageRate < 0 || salvageRate >= 1 {
+		return 0, ErrInvalidFinanceParameter
 	}
 
-	salvageValue := vehicle.PurchasePrice * salvageRate
+	salvageValue := float64(vehicle.PurchasePrice) * salvageRate
 	if yearsInService >= usefulLifeYears {
-		return roundToTwoDecimals(salvageValue)
+		return int64(math.Round(salvageValue)), nil
 	}
 
-	annualDepreciation := (vehicle.PurchasePrice - salvageValue) / usefulLifeYears
-	currentValue := vehicle.PurchasePrice - (annualDepreciation * yearsInService)
+	annualDepreciation := (float64(vehicle.PurchasePrice) - salvageValue) / usefulLifeYears
+	currentValue := float64(vehicle.PurchasePrice) - (annualDepreciation * yearsInService)
 
-	return roundToTwoDecimals(currentValue)
+	return int64(math.Round(currentValue)), nil
 }
 
 // CalculateFuelCostPerKm computes fuel expenditure per kilometer.
 func (s *FleetFinanceService) CalculateFuelCostPerKm(totalFuelCost, distanceKm float64) (float64, error) {
-	if totalFuelCost < 0 {
+	if !finite(totalFuelCost) || totalFuelCost < 0 {
 		return 0, ErrNegativeFuelCost
 	}
-	if distanceKm <= 0 {
+	if !finite(distanceKm) || distanceKm <= 0 {
 		return 0, ErrInvalidDistance
 	}
 
-	return roundToTwoDecimals(totalFuelCost / distanceKm), nil
-}
+	cost := totalFuelCost / distanceKm
+	if !finite(cost) {
+		return 0, ErrInvalidDistance
+	}
 
-func roundToTwoDecimals(val float64) float64 {
-	return math.Round(val*100) / 100
+	return math.Round(cost*100) / 100, nil
 }
