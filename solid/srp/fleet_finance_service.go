@@ -42,7 +42,7 @@ func (s *FleetFinanceService) CalculateDepreciatedValue(
 		return 0, ErrNilVehicle
 	}
 
-	if !finite(yearsInService) || !finite(usefulLifeYears) || !finite(salvageRate) || usefulLifeYears <= 0 || salvageRate < 0 || salvageRate >= 1 {
+	if !finite(yearsInService) || yearsInService < 0 || !finite(usefulLifeYears) || !finite(salvageRate) || usefulLifeYears <= 0 || salvageRate < 0 || salvageRate >= 1 {
 		return 0, ErrInvalidFinanceParameter
 	}
 
@@ -59,14 +59,14 @@ func (s *FleetFinanceService) CalculateDepreciatedValue(
 
 // CalculateFuelCostPerKm computes fuel expenditure per kilometer.
 func (s *FleetFinanceService) CalculateFuelCostPerKm(totalFuelCost, distanceKm float64) (float64, error) {
-	if totalFuelCost < 0 {
+	if !finite(totalFuelCost) || totalFuelCost < 0 {
 		return 0, ErrNegativeFuelCost
 	}
 	if !finite(distanceKm) || distanceKm <= 0 {
 		return 0, ErrInvalidDistance
 	}
 
-	cost := float64(totalFuelCost) / 100 / distanceKm
+	cost := totalFuelCost / distanceKm
 	if !finite(cost) {
 		return 0, ErrInvalidDistance
 	}

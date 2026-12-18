@@ -55,7 +55,9 @@ func (s *DispatchService) AssignDriver(vehicleID, driverID string) (AssignmentRe
 		return AssignmentResult{}, fmt.Errorf("assign driver to %s: %w", vehicleID, err)
 	}
 
-	driver.AssignToTrip()
+	if err := driver.AssignToTrip(); err != nil {
+		return AssignmentResult{}, fmt.Errorf("assign driver %s: %w", driverID, err)
+	}
 
 	if err := s.vehicleRepo.Save(vehicle); err != nil {
 		return AssignmentResult{}, fmt.Errorf("save vehicle %s: %w", vehicleID, err)

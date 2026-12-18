@@ -56,6 +56,17 @@ func runFleetLifecycleDemo() error {
 	if err != nil {
 		return fmt.Errorf("dispatch: %w", err)
 	}
+
+	// Re-fetch because InMemoryRepository returns clones
+	truck, err = vehicleRepo.FindByID(truck.ID)
+	if err != nil {
+		return fmt.Errorf("reload vehicle: %w", err)
+	}
+	driver, err = driverRepo.FindByID(driver.ID)
+	if err != nil {
+		return fmt.Errorf("reload driver: %w", err)
+	}
+
 	fmt.Printf("1. Dispatched: %+v\n", assignment)
 	fmt.Printf("   Vehicle status: %s | Driver available: %v\n", truck.Status(), driver.IsAvailable())
 
@@ -94,7 +105,8 @@ func runFleetLifecycleDemo() error {
 		if err := vehicleRepo.Save(inShop); err != nil {
 			return fmt.Errorf("save serviced vehicle: %w", err)
 		}
-		fmt.Printf("   Service completed. Status: %s | Last service at: %.0f km\n", inShop.Status(), inShop.LastServiceOdometerKm())
+		truck = inShop
+		fmt.Printf("   Service completed. Status: %s | Last service at: %.0f km\n", truck.Status(), truck.LastServiceOdometerKm())
 	}
 
 	// ==========================================================================
@@ -103,19 +115,22 @@ func runFleetLifecycleDemo() error {
 	// ==========================================================================
 	financeService := srp.NewFleetFinanceService()
 
-	currentAssetValue, _ := financeService.CalculateDepreciatedValue(
+	currentAssetValue, err := financeService.CalculateDepreciatedValue(
 		truck,
 		2,
 		srp.DefaultUsefulLifeYears,
 		srp.DefaultSalvageRate,
 	)
+	if err != nil {
+		return fmt.Errorf("calculate depreciated value: %w", err)
+	}
 	fuelCostPerKm, err := financeService.CalculateFuelCostPerKm(420, 800)
 	if err != nil {
 		return fmt.Errorf("calculate fuel cost: %w", err)
 	}
 
 	fmt.Println("3. Finance Report:")
-	fmt.Printf("   Depreciated value after 2 years: $%.2f\n", currentAssetValue)
+	fmt.Printf("   Depreciated value after 2 years: $%d\n", currentAssetValue)
 	fmt.Printf("   Trip fuel efficiency: $%.2f/km\n", fuelCostPerKm)
 
 	return nil

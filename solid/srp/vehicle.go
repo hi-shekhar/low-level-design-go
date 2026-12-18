@@ -49,6 +49,11 @@ type Vehicle struct {
 	status                            VehicleStatus
 }
 
+func cloneVehicle(v *Vehicle) *Vehicle {
+	clone := *v
+	return &clone
+}
+
 func finite(n float64) bool {
 	return !math.IsNaN(n) && !math.IsInf(n, 0)
 }

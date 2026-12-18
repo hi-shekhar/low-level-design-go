@@ -7,11 +7,6 @@ import "sync"
 // Changes ONLY when vehicle database management is needed.
 // ============================================================================
 
-func cloneVehicle(v *Vehicle) *Vehicle {
-	clone := v
-	return clone
-}
-
 // InMemoryVehicleRepository is a thread-safe in-memory implementation of VehicleRepository.
 type InMemoryVehicleRepository struct {
 	mu    sync.RWMutex

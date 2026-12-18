@@ -18,9 +18,9 @@ func TestFleetLifecycle_EndToEnd(t *testing.T) {
 		ID:                    "VEH-001",
 		LicensePlate:          "KR-9482X",
 		Model:                 "Volvo FH16",
-		PurchasePrice:         120_000,
-		OdometerKm:            49_500,
-		LastServiceOdometerKm: 40_000,
+		PurchasePrice:         120000,
+		OdometerKm:            49500,
+		LastServiceOdometerKm: 40000,
 		Status:                srp.StatusAvailable,
 	})
 	if err != nil {
@@ -49,6 +49,17 @@ func TestFleetLifecycle_EndToEnd(t *testing.T) {
 	if assignment.VehicleID != truck.ID || assignment.DriverID != driver.ID {
 		t.Errorf("unexpected assignment IDs: %+v", assignment)
 	}
+
+	// Re-fetch because InMemoryRepository returns clones
+	truck, err = vehicleRepo.FindByID(truck.ID)
+	if err != nil {
+		t.Fatalf("failed to reload vehicle: %v", err)
+	}
+	driver, err = driverRepo.FindByID(driver.ID)
+	if err != nil {
+		t.Fatalf("failed to reload driver: %v", err)
+	}
+
 	if truck.Status() != srp.StatusInTransit {
 		t.Errorf("expected vehicle status %s, got %s", srp.StatusInTransit, truck.Status())
 	}
@@ -64,7 +75,7 @@ func TestFleetLifecycle_EndToEnd(t *testing.T) {
 	_ = vehicleRepo.Save(truck)
 	_ = driverRepo.Save(driver)
 
-	if truck.OdometerKm() != 50_300 {
+	if truck.OdometerKm() != 50300 {
 		t.Errorf("expected odometer 50300, got %.0f", truck.OdometerKm())
 	}
 	if truck.Status() != srp.StatusAvailable {
@@ -94,7 +105,7 @@ func TestFleetLifecycle_EndToEnd(t *testing.T) {
 	if inShop.Status() != srp.StatusAvailable {
 		t.Errorf("expected status %s after service, got %s", srp.StatusAvailable, inShop.Status())
 	}
-	if inShop.LastServiceOdometerKm() != 50_300 {
+	if inShop.LastServiceOdometerKm() != 50300 {
 		t.Errorf("expected last service odometer 50300, got %.0f", inShop.LastServiceOdometerKm())
 	}
 	if maintenanceService.IsServiceDue(inShop) {
@@ -104,15 +115,18 @@ func TestFleetLifecycle_EndToEnd(t *testing.T) {
 	// 4. ACTOR: ACCOUNTING / FINANCE TEAM
 	financeService := srp.NewFleetFinanceService()
 
-	gotValue, _ := financeService.CalculateDepreciatedValue(
+	gotValue, err := financeService.CalculateDepreciatedValue(
 		truck,
 		2,
 		srp.DefaultUsefulLifeYears,
 		srp.DefaultSalvageRate,
 	)
+	if err != nil {
+		t.Fatalf("unexpected error calculating depreciated value: %v", err)
+	}
 	// $120,000 purchase, 10% salvage ($12,000), 5 yrs -> $21,600/yr -> after 2 yrs = $76,800
-	if gotValue != 76_800 {
-		t.Errorf("expected depreciated value 76800, got %.2d", gotValue)
+	if gotValue != 76800 {
+		t.Errorf("expected depreciated value 76800, got %d", gotValue)
 	}
 
 	gotFuelCost, err := financeService.CalculateFuelCostPerKm(420, 800)
@@ -133,7 +147,7 @@ func TestDomainInvariants(t *testing.T) {
 		v, _ := srp.NewVehicle(srp.VehicleParams{
 			ID:            "VEH-002",
 			LicensePlate:  "KR-1111A",
-			PurchasePrice: 50_000,
+			PurchasePrice: 50000,
 			Status:        srp.StatusInTransit,
 		})
 		_ = repo.Save(v)
@@ -152,7 +166,7 @@ func TestDomainInvariants(t *testing.T) {
 		v, _ := srp.NewVehicle(srp.VehicleParams{
 			ID:            "VEH-003",
 			LicensePlate:  "KR-2222B",
-			PurchasePrice: 50_000,
+			PurchasePrice: 50000,
 			Status:        srp.StatusAvailable,
 		})
 		d, _ := srp.NewDriver("DRV-202", "Jan Nowak", srp.LicenseLight, false)

@@ -18,7 +18,7 @@ type MaintenanceService struct {
 // NewMaintenanceService constructs a MaintenanceService.
 // If serviceIntervalKm <= 0, it falls back to DefaultServiceIntervalKm (10,000 km).
 func NewMaintenanceService(vehicleRepo VehicleRepository, serviceIntervalKm float64) *MaintenanceService {
-	if serviceIntervalKm <= 0 {
+	if !finite(serviceIntervalKm) || serviceIntervalKm <= 0 {
 		serviceIntervalKm = DefaultServiceIntervalKm
 	}
 
