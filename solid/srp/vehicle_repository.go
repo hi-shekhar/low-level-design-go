@@ -7,13 +7,13 @@ import "sync"
 // Changes ONLY when vehicle database management is needed.
 // ============================================================================
 
-// InMemoryVehicleRepository is a thread-safe in-memory implementation of VehicleRepository.
+// InMemoryVehicleRepository is a thread safe inmemory implementation of VehicleRepository.
 type InMemoryVehicleRepository struct {
 	mu    sync.RWMutex
 	store map[string]*Vehicle
 }
 
-// Compile-time check ensuring *InMemoryVehicleRepository implements VehicleRepository
+// Compile time check ensuring *InMemoryVehicleRepository implements VehicleRepository
 var _ VehicleRepository = (*InMemoryVehicleRepository)(nil)
 
 // NewInMemoryVehicleRepository initializes the underlying map so it's ready for writes.

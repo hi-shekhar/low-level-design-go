@@ -12,7 +12,6 @@ var (
 	ErrInvalidLicenseClass = errors.New("invalid license class")
 )
 
-// LicenseClass represents a typed enum in Go using string constants.
 type LicenseClass string
 
 const (
@@ -21,15 +20,12 @@ const (
 )
 
 // DriverRepository defines persistence operations for drivers.
-// Defined alongside the domain entity so infrastructure depends on domain, not vice versa.
 type DriverRepository interface {
 	FindByID(id string) (*Driver, error)
 	Save(driver *Driver) error
 }
 
 // Driver represents the core driver entity.
-// Exported fields (ID, Name, LicenseClass) are readable directly;
-// unexported field (available) is protected via methods.
 type Driver struct {
 	ID, Name     string
 	LicenseClass LicenseClass
@@ -58,7 +54,6 @@ func NewDriver(id, name string, licenseClass LicenseClass, isAvailable bool) (*D
 	}, nil
 }
 
-// IsAvailable is the getter for the unexported available field.
 func (d *Driver) IsAvailable() bool {
 	return d.available
 }

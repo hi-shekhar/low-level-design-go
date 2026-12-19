@@ -50,7 +50,7 @@ func TestFleetLifecycle_EndToEnd(t *testing.T) {
 		t.Errorf("unexpected assignment IDs: %+v", assignment)
 	}
 
-	// Re-fetch because InMemoryRepository returns clones
+	// Refetch because InMemoryRepository returns clones
 	truck, err = vehicleRepo.FindByID(truck.ID)
 	if err != nil {
 		t.Fatalf("failed to reload vehicle: %v", err)
@@ -67,7 +67,7 @@ func TestFleetLifecycle_EndToEnd(t *testing.T) {
 		t.Error("expected driver to be unavailable after dispatch")
 	}
 
-	// Complete the 800 km trip (49,500 km -> 50,300 km) and release driver
+	// Complete the 800 km trip (49,500 km to 50,300 km) and release driver
 	if err := truck.RecordTrip(800); err != nil {
 		t.Fatalf("unexpected error recording trip: %v", err)
 	}
@@ -124,7 +124,7 @@ func TestFleetLifecycle_EndToEnd(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error calculating depreciated value: %v", err)
 	}
-	// $120,000 purchase, 10% salvage ($12,000), 5 yrs -> $21,600/yr -> after 2 yrs = $76,800
+	// $120,000 purchase, 10% salvage ($12,000), 5 yrs , $21,600/yr  after 2 yrs = $76,800
 	if gotValue != 76800 {
 		t.Errorf("expected depreciated value 76800, got %d", gotValue)
 	}
