@@ -31,7 +31,6 @@ func NewFleetFinanceService() *FleetFinanceService {
 }
 
 // CalculateDepreciatedValue computes straight line asset depreciation.
-// Pure method: zero side effects, trivial to unit test.
 func (s *FleetFinanceService) CalculateDepreciatedValue(
 	vehicle *Vehicle,
 	yearsInService float64,

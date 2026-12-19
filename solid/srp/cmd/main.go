@@ -57,7 +57,7 @@ func runFleetLifecycleDemo() error {
 		return fmt.Errorf("dispatch: %w", err)
 	}
 
-	// Re-fetch because InMemoryRepository returns clones
+	// Refetch because InMemoryRepository returns clones
 	truck, err = vehicleRepo.FindByID(truck.ID)
 	if err != nil {
 		return fmt.Errorf("reload vehicle: %w", err)
@@ -70,7 +70,7 @@ func runFleetLifecycleDemo() error {
 	fmt.Printf("1. Dispatched: %+v\n", assignment)
 	fmt.Printf("   Vehicle status: %s | Driver available: %v\n", truck.Status(), driver.IsAvailable())
 
-	// Complete the 800 km trip (49,500 km -> 50,300 km) and release the driver
+	// Complete the 800 km trip (49,500 km to 50,300 km) and release the driver
 	if err := truck.RecordTrip(800); err != nil {
 		return fmt.Errorf("record trip: %w", err)
 	}
@@ -90,7 +90,7 @@ func runFleetLifecycleDemo() error {
 	// ==========================================================================
 	maintenanceService := srp.NewMaintenanceService(vehicleRepo, srp.DefaultServiceIntervalKm)
 
-	// 50,300 km - 40,000 km = 10,300 km driven since last service -> due!
+	// 50,300 km - 40,000 km = 10,300 km driven since last service due!
 	if maintenanceService.IsServiceDue(truck) {
 		inShop, err := maintenanceService.ScheduleMaintenance(truck.ID)
 		if err != nil {

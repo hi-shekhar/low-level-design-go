@@ -27,19 +27,19 @@ const (
 	StatusInMaintenance VehicleStatus = "IN_MAINTENANCE"
 )
 
+// VehicleRepository defines persistence operations for vehicles.
 type VehicleRepository interface {
 	FindByID(id string) (*Vehicle, error)
 	Save(vehicle *Vehicle) error
 }
 
+// Vehicle represents the core driver entity.
 type VehicleParams struct {
-	ID                    string
-	LicensePlate          string
-	Model                 string
-	PurchasePrice         int64
-	OdometerKm            float64
-	LastServiceOdometerKm float64
-	Status                VehicleStatus
+	ID, LicensePlate, Model string
+	PurchasePrice           int64
+	OdometerKm              float64
+	LastServiceOdometerKm   float64
+	Status                  VehicleStatus
 }
 
 type Vehicle struct {
@@ -67,6 +67,7 @@ func isValidVehicleStatus(status VehicleStatus) bool {
 	}
 }
 
+// NewVehicle is the constructor function that validates invariants before creating a Vehicle.
 func NewVehicle(v VehicleParams) (*Vehicle, error) {
 	if strings.TrimSpace(v.ID) == "" {
 		return nil, ErrEmptyVehicleID
@@ -103,9 +104,17 @@ func NewVehicle(v VehicleParams) (*Vehicle, error) {
 	}, nil
 }
 
-func (v *Vehicle) OdometerKm() float64            { return v.odometerKm }
-func (v *Vehicle) LastServiceOdometerKm() float64 { return v.lastServiceOdometerKm }
-func (v *Vehicle) Status() VehicleStatus          { return v.status }
+func (v *Vehicle) OdometerKm() float64 {
+	return v.odometerKm
+}
+
+func (v *Vehicle) LastServiceOdometerKm() float64 {
+	return v.lastServiceOdometerKm
+}
+
+func (v *Vehicle) Status() VehicleStatus {
+	return v.status
+}
 
 // Transitions vehicle from AVAILABLE to IN_TRANSIT.
 func (v *Vehicle) MarkInTransit() error {

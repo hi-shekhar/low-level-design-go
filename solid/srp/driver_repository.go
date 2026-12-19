@@ -7,9 +7,7 @@ import "sync"
 // Changes ONLY when driver storage management changes.
 // ============================================================================
 
-// InMemoryDriverRepository is a thread-safe in-memory implementation of DriverRepository.
-// Mutex fixes this by allowing only one goroutine to access the data at a time. It’s ideal for read and write safety.
-// RWMutex handles a specific case: when reads are more common than writes. It allows multiple readers simultaneously but locks fully for writes, improving efficiency in read-heavy scenarios.
+// InMemoryDriverRepository is a thread safe inmemory implementation of DriverRepository.
 type InMemoryDriverRepository struct {
 	mu    sync.RWMutex
 	store map[string]*Driver
@@ -20,7 +18,7 @@ func cloneDriver(d *Driver) *Driver {
 	return &clone
 }
 
-// Compile-time check ensuring *InMemoryDriverRepository implements DriverRepository.
+// Compile time check ensuring *InMemoryDriverRepository implements DriverRepository.
 var _ DriverRepository = (*InMemoryDriverRepository)(nil)
 
 // NewInMemoryDriverRepository initializes the underlying map so it's ready for writes.
