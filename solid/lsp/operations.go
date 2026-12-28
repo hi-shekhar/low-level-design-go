@@ -20,7 +20,7 @@ func RunFleetShift(vehicles []FleetVehicle, distanceKm float64) error {
 }
 
 // TopUpFuelFleet refuels each vehicle and returns a map of vehicle ID to liters added.
-func topUpFuelFleet(vehicles []RefuelableFleetVehicle, liters float64) (map[string]float64, error) {
+func TopUpFuelFleet(vehicles []RefuelableFleetVehicle, liters float64) (map[string]float64, error) {
 	results := make(map[string]float64, len(vehicles))
 
 	for _, v := range vehicles {
